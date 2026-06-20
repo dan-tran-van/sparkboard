@@ -10,8 +10,10 @@ import { EmptyChatState } from "@/components/chat/empty-chat-state";
 import { normalizePartialAnswer } from "@/lib/ai/normalize-partial";
 import { OpenAIClientError } from "@/lib/ai/openai-client";
 import { streamAiHardwareResponse } from "@/lib/ai/stream-ai-response";
-import { shouldAllowDesignPreview } from "@/lib/ai/sanitize-ai-response";
-import { normalizePartialDesign } from "@/lib/diagram/hardware-design-to-flow";
+import {
+  isUsableDesign,
+  normalizePartialDesign,
+} from "@/lib/diagram/hardware-design-to-flow";
 import {
   truncateTitle,
   updateConversation,
@@ -20,6 +22,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
+
+function resolveMessageDesign(
+  parsedDesign: HardwareDesign | undefined,
+  lastStreamedDesign: HardwareDesign | undefined,
+): HardwareDesign | undefined {
+  if (isUsableDesign(parsedDesign)) {
+    return parsedDesign;
+  }
+
+  return normalizePartialDesign(parsedDesign) ?? lastStreamedDesign ?? undefined;
+}
 
 type ChatPanelProps = {
   conversation: Conversation;
@@ -106,10 +119,6 @@ export function ChatPanel({
 
     const controller = new AbortController();
     abortRef.current = controller;
-    const allowDesignPreview = shouldAllowDesignPreview(
-      trimmed,
-      conversation.messages,
-    );
     let lastStreamedDesign: HardwareDesign | undefined;
 
     try {
@@ -143,11 +152,7 @@ export function ChatPanel({
           }
 
           const parsed = chunk.parsed;
-          const design = allowDesignPreview
-            ? (normalizePartialDesign(parsed.design) ??
-              lastStreamedDesign ??
-              undefined)
-            : undefined;
+          const design = resolveMessageDesign(parsed.design, lastStreamedDesign);
           workingConversation = {
             ...workingConversation,
             latestDesign: design ?? workingConversation.latestDesign,
@@ -171,9 +176,8 @@ export function ChatPanel({
 
         const structuredAnswer =
           normalizePartialAnswer(chunk.partial?.answer) ?? undefined;
-        const design = allowDesignPreview
-          ? (normalizePartialDesign(chunk.partial?.design) ?? undefined)
-          : undefined;
+        const design =
+          normalizePartialDesign(chunk.partial?.design) ?? undefined;
         if (design) {
           lastStreamedDesign = design;
         }

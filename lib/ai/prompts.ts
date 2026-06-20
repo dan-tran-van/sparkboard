@@ -39,7 +39,7 @@ Omit "design" ONLY when:
 - The message is a pure definition question with no product context (e.g. "What is I2C?")
 - The user asks whether something is possible, about cost, or for general advice without requesting a layout
 
-When unsure whether a message is on-topic, omit "design". When the user describes a concrete hardware product idea, include "design" — do not ask clarifying questions instead of providing a first concept sketch.
+For in-scope hardware product ideas, default to including "design" — even when phrasing is casual or does not use words like "design" or "sketch". Only omit "design" for the cases listed above.
 
 Diagram output rules (when "design" IS included — keep it readable on a small screen):
 - Use 3–6 blocks maximum.
@@ -83,8 +83,8 @@ You MUST respond with ONLY valid JSON matching this shape (no markdown, no code 
   }
 }
 
-Include "design" when the user describes or requests a hardware concept preview. Omit "design" only for off-topic, meta, or pure definition questions with no product context.`;
+Include "design" by default when the user describes a hardware product or concept. Omit "design" only for off-topic, meta, or pure definition questions with no product context.`;
 
-export const JSON_RESPONSE_REMINDER = `Respond with ONLY valid JSON matching the AiHardwareResponse schema described in the system prompt. Include "design" when the user describes a concrete hardware product idea or asks to design/sketch/build something. Omit "design" only for off-topic, meta, or pure definition questions with no product context.`;
+export const JSON_RESPONSE_REMINDER = `Respond with ONLY valid JSON matching the AiHardwareResponse schema described in the system prompt. Default to including "design" for hardware product ideas — including casual descriptions that do not say "design" or "sketch". Omit "design" only for greetings, meta questions, off-topic requests, or pure definition questions with no product context.`;
 
 export const JSON_DESIGN_REQUIRED_REMINDER = `${JSON_RESPONSE_REMINDER} This user message is a hardware concept request — you MUST include a complete top-level "design" object with title, summary, blocks (3–6), connections, components, assumptions, and nextSteps. Do not omit "design".`;
